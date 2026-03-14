@@ -1,55 +1,57 @@
- <!DOCTYPE html>
-<html lang="id">
+<!DOCTYPE html>
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Uji Coba Geolocation</title>
+    <title>Mission Control: Location Tracker</title>
     <style>
-        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f4f4f9; }
-        .card { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; }
-        button { background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
-        button:hover { background-color: #0056b3; }
-        #status { margin-top: 15px; font-weight: bold; }
+        body { background: #0a0a0a; color: #00ff41; font-family: monospace; text-align: center; padding: 50px; }
+        #status { border: 1px solid #00ff41; padding: 20px; display: inline-block; }
+        button { background: #111; color: #00ff41; border: 1px solid #00ff41; padding: 10px 20px; cursor: pointer; }
     </style>
 </head>
 <body>
 
-<div class="card">
-    <h2>Cek Lokasi Saya</h2>
-    <p>Klik tombol di bawah untuk mendapatkan koordinat Anda.</p>
-    <button onclick="getLoc()">Dapatkan Lokasi</button>
-    <div id="status"></div>
-</div>
+    <h2>[ SYSTEM STATUS: WAITING FOR TARGET ]</h2>
+    <div id="status">
+        <p id="msg">Awaiting command...</p>
+        <button onclick="getLocation()">RUN TRACKING PROTOCOL</button>
+    </div>
 
-<script>
-    const statusDisplay = document.getElementById('status');
+    <script>
+        const msg = document.getElementById("msg");
 
-    function getLoc() {
-        if (!navigator.geolocation) {
-            statusDisplay.innerText = "Geolocation tidak didukung oleh browser Anda.";
-            return;
+        function getLocation() {
+            if (navigator.geolocation) {
+                // High Accuracy diaktifkan untuk hasil maksimal
+                const options = { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 };
+                navigator.geolocation.getCurrentPosition(showPosition, showError, options);
+            } else { 
+                msg.innerHTML = "Error: Browser tidak mendukung Geolocation.";
+            }
         }
 
-        statusDisplay.innerText = "Sedang mencari...";
+        function showPosition(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            msg.innerHTML = "TARGET ACQUIRED:<br>Latitude: " + lat + "<br>Longitude: " + lon;
+            
+            // Generate link Google Maps otomatis
+            const mapUrl = `https://www.google.com/maps?q=${lat},${lon}`;
+            msg.innerHTML += `<br><br><a href="${mapUrl}" target="_blank" style="color:white;">[ VIEW ON GOOGLE MAPS ]</a>`;
+        }
 
-        // Meminta izin dan mengambil posisi
-        navigator.geolocation.getCurrentPosition(success, error);
-    }
-
-    function success(position) {
-        const lat = position.coords.latitude;
-        const lon = position.coords.longitude;
-        statusDisplay.innerHTML = `Lokasi Berhasil Ditemukan!<br>
-                                   Lat: ${lat} <br> 
-                                   Long: ${lon}`;
-        
-        console.log(`Latitude: ${lat}, Longitude: ${lon}`);
-    }
-
-    function error() {
-        statusDisplay.innerText = "Gagal mendapatkan lokasi. Pastikan Anda memberi izin akses.";
-    }
-</script>
-
+        function showError(error) {
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    msg.innerHTML = "FAILED: Target menolak akses lokasi.";
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    msg.innerHTML = "FAILED: Informasi lokasi tidak tersedia.";
+                    break;
+                case error.TIMEOUT:
+                    msg.innerHTML = "FAILED: Request timeout.";
+                    break;
+            }
+        }
+    </script>
 </body>
 </html>
