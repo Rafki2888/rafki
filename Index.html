@@ -1,0 +1,55 @@
+ <!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uji Coba Geolocation</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f4f4f9; }
+        .card { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; }
+        button { background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        #status { margin-top: 15px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Cek Lokasi Saya</h2>
+    <p>Klik tombol di bawah untuk mendapatkan koordinat Anda.</p>
+    <button onclick="getLoc()">Dapatkan Lokasi</button>
+    <div id="status"></div>
+</div>
+
+<script>
+    const statusDisplay = document.getElementById('status');
+
+    function getLoc() {
+        if (!navigator.geolocation) {
+            statusDisplay.innerText = "Geolocation tidak didukung oleh browser Anda.";
+            return;
+        }
+
+        statusDisplay.innerText = "Sedang mencari...";
+
+        // Meminta izin dan mengambil posisi
+        navigator.geolocation.getCurrentPosition(success, error);
+    }
+
+    function success(position) {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        statusDisplay.innerHTML = `Lokasi Berhasil Ditemukan!<br>
+                                   Lat: ${lat} <br> 
+                                   Long: ${lon}`;
+        
+        console.log(`Latitude: ${lat}, Longitude: ${lon}`);
+    }
+
+    function error() {
+        statusDisplay.innerText = "Gagal mendapatkan lokasi. Pastikan Anda memberi izin akses.";
+    }
+</script>
+
+</body>
+</html>
